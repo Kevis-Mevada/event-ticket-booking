@@ -4,7 +4,13 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from events.serializers import EventSerializer
-from events.services import create_event, list_upcoming_events, search_events
+from events.services import (
+    create_event,
+    delete_event,
+    list_upcoming_events,
+    search_events,
+    update_event,
+)
 from users.permissions import IsAdminRole
 
 
@@ -35,3 +41,19 @@ class EventSearchView(APIView):
     def get(self, request):
         events = search_events(request.query_params)
         return Response(EventSerializer(events, many=True).data, status=status.HTTP_200_OK)
+
+
+class EventDetailView(APIView):
+    """Update or delete a specific event (admin only)."""
+
+    permission_classes = [IsAdminRole]
+
+    def put(self, request, event_id: int):
+        serializer = EventSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        event = update_event(event_id, serializer.validated_data)
+        return Response(EventSerializer(event).data, status=status.HTTP_200_OK)
+
+    def delete(self, request, event_id: int):
+        delete_event(event_id)
+        return Response(status=status.HTTP_204_NO_CONTENT)

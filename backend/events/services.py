@@ -3,6 +3,7 @@ from decimal import Decimal, InvalidOperation
 
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
+from rest_framework import status
 
 from config.exceptions import ServiceError
 from events.models import Event
@@ -85,3 +86,35 @@ def create_event(data: dict) -> Event:
         ticket_price=data["ticket_price"],
         seats_available=data["seats_available"],
     )
+
+
+def get_event_or_404(event_id: int) -> Event:
+    """Return an event by ID or raise a 404 ServiceError."""
+    try:
+        return Event.objects.get(pk=event_id)
+    except Event.DoesNotExist as exc:
+        raise ServiceError("Event not found.", status_code=status.HTTP_404_NOT_FOUND) from exc
+
+
+def update_event(event_id: int, data: dict) -> Event:
+    """Update an existing event while enforcing unique event_code."""
+    event = get_event_or_404(event_id)
+    event_code = data["event_code"].strip()
+    if Event.objects.filter(event_code=event_code).exclude(pk=event.pk).exists():
+        raise ServiceError("An event with this event code already exists.")
+
+    event.event_code = event_code
+    event.name = data["name"].strip()
+    event.venue = data["venue"].strip()
+    event.category = data["category"].strip()
+    event.date_time = data["date_time"]
+    event.ticket_price = data["ticket_price"]
+    event.seats_available = data["seats_available"]
+    event.save()
+    return event
+
+
+def delete_event(event_id: int) -> None:
+    """Delete an event by ID."""
+    event = get_event_or_404(event_id)
+    event.delete()
