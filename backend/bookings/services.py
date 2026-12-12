@@ -8,6 +8,15 @@ from config.validators import validate_positive_whole_number
 from events.models import Event
 
 
+def list_user_bookings(user):
+    """Return all bookings belonging to the given user, newest first."""
+    return (
+        Booking.objects.filter(user=user)
+        .select_related("event")
+        .order_by("-created_at", "-id")
+    )
+
+
 def book_tickets(user, event_id: int, raw_tickets) -> Booking:
     """Atomically book tickets for an upcoming event using row-level locking."""
     tickets = validate_positive_whole_number(raw_tickets, "tickets")
