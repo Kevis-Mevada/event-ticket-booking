@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -221,3 +222,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+=======
+.env
+__pycache__/
+*.pyc
+venv/
+.venv/
+node_modules/
+.coverage
+htmlcov/
+.DS_Store
+>>>>>>> 78a13af (chore: initialize repository structure)
