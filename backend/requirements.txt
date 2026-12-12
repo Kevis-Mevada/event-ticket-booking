@@ -1,0 +1,10 @@
+Django>=5.0
+djangorestframework
+djangorestframework-simplejwt
+django-filter
+psycopg[binary]
+dj-database-url
+python-dotenv
+pytest
+pytest-django
+pytest-cov
