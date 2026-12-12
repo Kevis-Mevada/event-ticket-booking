@@ -108,3 +108,20 @@ def test_login_rejects_invalid_credentials():
 
     assert response.status_code == 401
     assert "error" in response.json()
+
+
+@pytest.mark.django_db
+def test_create_superuser_sets_is_admin_true():
+    """create_superuser sets is_admin=True while create_user defaults to False."""
+    user_model = get_user_model()
+    regular = user_model.objects.create_user(username="reg", password="Password123!")
+    superuser = user_model.objects.create_superuser(
+        username="rootadmin",
+        email="root@example.com",
+        password="Password123!",
+    )
+
+    assert regular.is_admin is False
+    assert superuser.is_admin is True
+    assert superuser.is_staff is True
+    assert superuser.is_superuser is True
