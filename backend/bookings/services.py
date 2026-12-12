@@ -4,19 +4,13 @@ from rest_framework import status
 
 from bookings.models import Booking
 from config.exceptions import ServiceError
+from config.validators import validate_positive_whole_number
 from events.models import Event
-
-
-def _validate_positive_whole_number(value, field_name: str) -> int:
-    """Ensure value is a strict integer (not bool/float/string) of at least 1."""
-    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-        raise ServiceError(f"{field_name} must be a whole number of at least 1.")
-    return value
 
 
 def book_tickets(user, event_id: int, raw_tickets) -> Booking:
     """Atomically book tickets for an upcoming event using row-level locking."""
-    tickets = _validate_positive_whole_number(raw_tickets, "tickets")
+    tickets = validate_positive_whole_number(raw_tickets, "tickets")
 
     with transaction.atomic():
         try:

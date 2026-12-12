@@ -1,11 +1,13 @@
 from datetime import datetime, time
 from decimal import Decimal, InvalidOperation
 
+from django.db import transaction
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
 from rest_framework import status
 
 from config.exceptions import ServiceError
+from config.validators import validate_positive_whole_number
 from events.models import Event
 
 
@@ -118,3 +120,19 @@ def delete_event(event_id: int) -> None:
     """Delete an event by ID."""
     event = get_event_or_404(event_id)
     event.delete()
+
+
+def add_seats(event_id: int, raw_seats) -> Event:
+    """Atomically increment an event's available seat count."""
+    seats = validate_positive_whole_number(raw_seats, "seats")
+    with transaction.atomic():
+        try:
+            event = Event.objects.select_for_update().get(pk=event_id)
+        except Event.DoesNotExist as exc:
+            raise ServiceError(
+                "Event not found.", status_code=status.HTTP_404_NOT_FOUND
+            ) from exc
+
+        event.seats_available += seats
+        event.save(update_fields=["seats_available", "updated_at"])
+        return event

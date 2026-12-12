@@ -5,6 +5,7 @@ from rest_framework.views import APIView
 
 from events.serializers import EventSerializer
 from events.services import (
+    add_seats,
     create_event,
     delete_event,
     list_upcoming_events,
@@ -57,3 +58,13 @@ class EventDetailView(APIView):
     def delete(self, request, event_id: int):
         delete_event(event_id)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class EventAddSeatsView(APIView):
+    """Add seats to an event (admin only)."""
+
+    permission_classes = [IsAdminRole]
+
+    def post(self, request, event_id: int):
+        event = add_seats(event_id, request.data.get("seats"))
+        return Response(EventSerializer(event).data, status=status.HTTP_200_OK)
