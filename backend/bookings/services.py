@@ -47,3 +47,37 @@ def book_tickets(user, event_id: int, raw_tickets) -> Booking:
             total_price=event.ticket_price * tickets,
             status=Booking.STATUS_CONFIRMED,
         )
+
+
+def cancel_booking(user, booking_id: int) -> Booking:
+    """Atomically cancel a user's upcoming booking and restore seats."""
+    with transaction.atomic():
+        try:
+            booking = Booking.objects.select_for_update().get(pk=booking_id)
+        except Booking.DoesNotExist as exc:
+            raise ServiceError(
+                "Booking not found.", status_code=status.HTTP_404_NOT_FOUND
+            ) from exc
+
+        if booking.user_id != user.id:
+            raise ServiceError(
+                "You can only cancel your own bookings.",
+                status_code=status.HTTP_403_FORBIDDEN,
+            )
+
+        event = Event.objects.select_for_update().get(pk=booking.event_id)
+
+        if booking.status == Booking.STATUS_CANCELLED:
+            raise ServiceError("Booking is already cancelled.")
+
+        if event.date_time <= timezone.now():
+            raise ServiceError("Cannot cancel a booking after the event has started.")
+
+        booking.status = Booking.STATUS_CANCELLED
+        booking.save(update_fields=["status"])
+
+        event.seats_available += booking.tickets
+        event.save(update_fields=["seats_available", "updated_at"])
+
+        booking.event = event
+        return booking

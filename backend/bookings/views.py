@@ -4,7 +4,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from bookings.serializers import BookingSerializer
-from bookings.services import book_tickets, list_user_bookings
+from bookings.services import book_tickets, cancel_booking, list_user_bookings
 
 
 class BookEventView(APIView):
@@ -28,3 +28,13 @@ class MyBookingsView(APIView):
             BookingSerializer(bookings, many=True).data,
             status=status.HTTP_200_OK,
         )
+
+
+class CancelBookingView(APIView):
+    """Cancel an authenticated user's booking."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, booking_id: int):
+        booking = cancel_booking(request.user, booking_id)
+        return Response(BookingSerializer(booking).data, status=status.HTTP_200_OK)
