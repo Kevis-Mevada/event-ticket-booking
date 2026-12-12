@@ -1,17 +1,24 @@
 from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from events.serializers import EventSerializer
-from events.services import create_event
+from events.services import create_event, list_upcoming_events
 from users.permissions import IsAdminRole
 
 
 class EventListCreateView(APIView):
-    """Create events (admin only)."""
+    """List upcoming events (authenticated) or create an event (admin only)."""
 
     def get_permissions(self):
-        return [IsAdminRole()]
+        if self.request.method == "POST":
+            return [IsAdminRole()]
+        return [IsAuthenticated()]
+
+    def get(self, request):
+        events = list_upcoming_events()
+        return Response(EventSerializer(events, many=True).data, status=status.HTTP_200_OK)
 
     def post(self, request):
         serializer = EventSerializer(data=request.data)

@@ -1,5 +1,12 @@
+from django.utils import timezone
+
 from config.exceptions import ServiceError
 from events.models import Event
+
+
+def list_upcoming_events():
+    """Return all events scheduled in the future, ordered soonest first."""
+    return Event.objects.filter(date_time__gt=timezone.now()).order_by("date_time", "id")
 
 
 def create_event(data: dict) -> Event:
