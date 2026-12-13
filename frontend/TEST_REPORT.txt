@@ -1,0 +1,58 @@
+
+> frontend@0.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /home/kevis-mevada/Desktop/TDD/frontend
+
+ ✓ src/test/events-search.test.tsx (1 test) 2442ms
+   ✓ Events Search and Filters (1)
+     ✓ queries /events/search with name, venue, category, date range, and price range, and resets back to /events 2425ms
+ ✓ src/test/auth.test.tsx (3 tests) 2229ms
+   ✓ API client, AuthContext, and Login/Register (3)
+     ✓ logs in an existing user, persists token, and calls protected routes with Bearer header 872ms
+     ✓ registers a new user and logs out cleanly 1105ms
+ ✓ src/test/admin-ui.test.tsx (2 tests) 4327ms
+   ✓ Admin Box Office UI (2)
+     ✓ hides Box Office nav and blocks /admin for non-admin users 639ms
+     ✓ lets admin create, edit, add seats, and delete an event 3675ms
+ ✓ src/test/design-and-navigation.test.tsx (2 tests) 1562ms
+   ✓ Navigation Sheet and Booking Tabs (2)
+     ✓ opens mobile Sheet navigation and navigates to My Bookings 1143ms
+     ✓ filters My Bookings by status using Tabs (All, Confirmed, Cancelled) 409ms
+ ✓ src/test/booking-dialog.test.tsx (2 tests) 1889ms
+   ✓ Booking Dialog (2)
+     ✓ opens booking dialog, steps ticket count, updates total, submits booking, and decrements displayed seats 1461ms
+     ✓ displays API rejection inside dialog without closing or changing seat count 417ms
+ ✓ src/test/events-dashboard.test.tsx (3 tests) 1411ms
+   ✓ Events Dashboard (3)
+     ✓ renders upcoming event cards with ticket details and disables Book when sold out or started 1004ms
+ ✓ src/test/smoke.test.tsx (1 test) 168ms
+ ✓ src/test/my-bookings.test.tsx (1 test) 639ms
+   ✓ My Bookings Page (1)
+     ✓ renders user bookings, shows Cancel only on confirmed upcoming bookings, and cancels via AlertDialog 633ms
+
+ Test Files  8 passed (8)
+      Tests  15 passed (15)
+   Start at  13:05:24
+   Duration  15.67s (environment 36%, tests 36%, import 20%, setup 6%, transform 1%)
+
+Environment  jsdom was created 8 times · 14.80s total, 36% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+
+
+> frontend@0.0.0 build
+> tsc -b && vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 2362 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.70 kB │ gzip:   0.39 kB
+dist/assets/index-M88r7b2l.css   63.63 kB │ gzip:  10.68 kB
+dist/assets/index-CiAdeACQ.js   504.25 kB │ gzip: 155.37 kB
+
+✓ built in 968ms
