@@ -144,7 +144,7 @@ Base URL: `/api`. All `/api/events*` and `/api/bookings*` endpoints require `Aut
 ## 9. Screenshots
 
 ### Login
-![Login screen](docs/screenshots/01-login..png)
+![Login screen](docs/screenshots/01-login.png)
 
 ### Register
 ![Register screen](docs/screenshots/02-register.png)
