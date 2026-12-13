@@ -143,9 +143,29 @@ Base URL: `/api`. All `/api/events*` and `/api/bookings*` endpoints require `Aut
 
 ## 9. Screenshots
 
-Screenshots directory: `docs/screenshots/`
+### Login
+![Login screen](docs/screenshots/01-login..png)
 
-- TODO: Add screenshots of the Events Dashboard, Booking Dialog, My Bookings page, and Admin Box Office view to `docs/screenshots/` and embed/list them here.
+### Register
+![Register screen](docs/screenshots/02-register.png)
+
+### Events Dashboard
+![Upcoming events dashboard](docs/screenshots/03-dashboard.png)
+
+### Search & Filters
+![Event search and filters](docs/screenshots/04-search-filters.png)
+
+### Booking Dialog
+![Booking dialog with ticket stepper](docs/screenshots/05-booking-dialog.png)
+
+### My Bookings
+![My Bookings ticket wallet](docs/screenshots/06-my-bookings.png)
+
+### Admin Box Office
+![Admin Box Office management table](docs/screenshots/07-admin.png)
+
+### Mobile Navigation & Responsive View
+![Mobile responsive view](docs/screenshots/08-mobile.png)
 
 ## 10. My AI Usage
 
