@@ -1,19 +1,38 @@
 import { useCallback, useEffect, useState } from "react";
+import { EventFiltersBar } from "@/components/EventFiltersBar";
 import { EventTicketCard } from "@/components/EventTicketCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError, eventsApi } from "@/lib/api";
-import type { EventItem } from "@/types/api";
+import type { EventItem, EventSearchParams } from "@/types/api";
+
+const EMPTY_FILTERS: EventSearchParams = {
+  name: "",
+  venue: "",
+  category: "",
+  date_from: "",
+  date_to: "",
+  min_price: "",
+  max_price: "",
+};
+
+function hasActiveFilter(params: EventSearchParams): boolean {
+  return Object.values(params).some((val) => Boolean(val && val.trim()));
+}
 
 export function EventsPage() {
   const [events, setEvents] = useState<EventItem[]>([]);
+  const [filters, setFilters] = useState<EventSearchParams>(EMPTY_FILTERS);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const loadEvents = useCallback(async () => {
+  const fetchEvents = useCallback(async (searchParams?: EventSearchParams) => {
     setLoading(true);
     setError(null);
     try {
-      const data = await eventsApi.list();
+      const data =
+        searchParams && hasActiveFilter(searchParams)
+          ? await eventsApi.search(searchParams)
+          : await eventsApi.list();
       setEvents(data);
     } catch (err) {
       setError(
@@ -28,8 +47,13 @@ export function EventsPage() {
   }, []);
 
   useEffect(() => {
-    void loadEvents();
-  }, [loadEvents]);
+    void fetchEvents();
+  }, [fetchEvents]);
+
+  const handleReset = () => {
+    setFilters(EMPTY_FILTERS);
+    void fetchEvents();
+  };
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
@@ -42,6 +66,14 @@ export function EventsPage() {
           Browse live dates, check seat counts, and reserve your pass.
         </p>
       </div>
+
+      <EventFiltersBar
+        filters={filters}
+        onChange={setFilters}
+        onSearch={() => void fetchEvents(filters)}
+        onReset={handleReset}
+        loading={loading}
+      />
 
       {error && (
         <div
