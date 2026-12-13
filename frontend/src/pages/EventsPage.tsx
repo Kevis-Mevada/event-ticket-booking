@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { BookTicketsDialog } from "@/components/BookTicketsDialog";
 import { EventFiltersBar } from "@/components/EventFiltersBar";
 import { EventTicketCard } from "@/components/EventTicketCard";
+import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError, eventsApi } from "@/lib/api";
 import type { BookingItem, EventItem, EventSearchParams } from "@/types/api";
@@ -69,14 +70,21 @@ export function EventsPage() {
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <div className="mb-6 border-b border-border pb-5">
-        <p className="text-xs font-semibold uppercase tracking-widest text-primary">
-          Box Office Schedule
-        </p>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight">Upcoming Events</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Browse live dates, check seat counts, and reserve your pass.
-        </p>
+      <div className="mb-6 flex flex-col justify-between gap-3 border-b border-border pb-5 sm:flex-row sm:items-end">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+            Box Office Schedule
+          </p>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight">Upcoming Events</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Browse live dates, check seat counts, and reserve your pass.
+          </p>
+        </div>
+        {!loading && !error && (
+          <Badge variant="secondary" className="self-start sm:self-auto">
+            {events.length} {events.length === 1 ? "event" : "events"} listed
+          </Badge>
+        )}
       </div>
 
       <EventFiltersBar

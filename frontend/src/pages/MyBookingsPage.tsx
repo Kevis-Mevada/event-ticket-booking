@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ApiError, bookingsApi } from "@/lib/api";
 import {
   formatCurrency,
@@ -30,6 +31,7 @@ export function MyBookingsPage() {
   const [error, setError] = useState<string | null>(null);
   const [pendingCancel, setPendingCancel] = useState<BookingItem | null>(null);
   const [cancelling, setCancelling] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<"all" | "confirmed" | "cancelled">("all");
 
   const loadBookings = useCallback(async () => {
     setLoading(true);
@@ -111,76 +113,98 @@ export function MyBookingsPage() {
           </Button>
         </div>
       ) : (
-        <div className="space-y-4">
-          {bookings.map((booking) => {
-            const started = isEventStarted(booking.event.date_time);
-            const canCancel = booking.status === "confirmed" && !started;
-            const { fullDateTime } = formatEventDateParts(
-              booking.event.date_time
-            );
+        <>
+          <Tabs
+            value={statusFilter}
+            onValueChange={(val) =>
+              setStatusFilter(val as "all" | "confirmed" | "cancelled")
+            }
+            className="mb-5"
+          >
+            <TabsList>
+              <TabsTrigger value="all">All ({bookings.length})</TabsTrigger>
+              <TabsTrigger value="confirmed">
+                Confirmed ({bookings.filter((b) => b.status === "confirmed").length})
+              </TabsTrigger>
+              <TabsTrigger value="cancelled">
+                Cancelled ({bookings.filter((b) => b.status === "cancelled").length})
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
 
-            return (
-              <Card
-                key={booking.id}
-                className="flex flex-col justify-between gap-4 border-border bg-card p-5 sm:flex-row sm:items-center"
-              >
-                <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge
-                      variant={
-                        booking.status === "confirmed" ? "default" : "secondary"
-                      }
-                      className="capitalize"
-                    >
-                      {booking.status}
-                    </Badge>
-                    <span className="font-mono text-xs text-muted-foreground">
-                      {booking.event.event_code}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      #{booking.id}
-                    </span>
-                  </div>
-                  <h2 className="text-lg font-semibold text-foreground">
-                    {booking.event.name}
-                  </h2>
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="size-3.5 text-primary" aria-hidden="true" />
-                      {booking.event.venue}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Calendar className="size-3.5 text-primary" aria-hidden="true" />
-                      {fullDateTime}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Ticket className="size-3.5 text-primary" aria-hidden="true" />
-                      {booking.tickets} ticket{booking.tickets === 1 ? "" : "s"}
-                    </span>
-                  </div>
-                </div>
+          <div className="space-y-4">
+            {bookings
+              .filter((b) => statusFilter === "all" || b.status === statusFilter)
+              .map((booking) => {
+                const started = isEventStarted(booking.event.date_time);
+                const canCancel = booking.status === "confirmed" && !started;
+                const { fullDateTime } = formatEventDateParts(
+                  booking.event.date_time
+                );
 
-                <div className="flex items-center justify-between gap-4 border-t border-dashed border-border pt-3 sm:flex-col sm:items-end sm:border-t-0 sm:border-l sm:pl-5 sm:pt-0">
-                  <div className="text-left sm:text-right">
-                    <p className="text-xs text-muted-foreground">Total paid</p>
-                    <p className="text-lg font-bold text-foreground">
-                      {formatCurrency(booking.total_price)}
-                    </p>
-                  </div>
-                  {canCancel && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setPendingCancel(booking)}
-                    >
-                      Cancel booking
-                    </Button>
-                  )}
-                </div>
-              </Card>
-            );
-          })}
-        </div>
+                return (
+                  <Card
+                    key={booking.id}
+                    className="relative flex flex-col justify-between gap-4 overflow-hidden border-border bg-card p-5 transition-colors hover:border-primary/35 sm:flex-row sm:items-center"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge
+                          variant={
+                            booking.status === "confirmed" ? "default" : "secondary"
+                          }
+                          className="capitalize"
+                        >
+                          {booking.status}
+                        </Badge>
+                        <span className="font-mono text-xs text-muted-foreground">
+                          {booking.event.event_code}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          #{booking.id}
+                        </span>
+                      </div>
+                      <h2 className="text-lg font-semibold text-foreground">
+                        {booking.event.name}
+                      </h2>
+                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="size-3.5 text-primary" aria-hidden="true" />
+                          {booking.event.venue}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="size-3.5 text-primary" aria-hidden="true" />
+                          {fullDateTime}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <Ticket className="size-3.5 text-primary" aria-hidden="true" />
+                          {booking.tickets} ticket{booking.tickets === 1 ? "" : "s"}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-4 border-t border-dashed border-border pt-3 sm:flex-col sm:items-end sm:border-t-0 sm:border-l sm:pl-5 sm:pt-0">
+                      <div className="text-left sm:text-right">
+                        <p className="text-xs text-muted-foreground">Total paid</p>
+                        <p className="text-lg font-bold text-foreground">
+                          {formatCurrency(booking.total_price)}
+                        </p>
+                      </div>
+                      {canCancel && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setPendingCancel(booking)}
+                        >
+                          Cancel booking
+                        </Button>
+                      )}
+                    </div>
+                  </Card>
+                );
+              })}
+          </div>
+        </>
       )}
 
       <AlertDialog
