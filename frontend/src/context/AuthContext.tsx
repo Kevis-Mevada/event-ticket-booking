@@ -2,6 +2,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -10,6 +11,7 @@ import {
   ACCESS_STORAGE_KEY,
   authApi,
   REFRESH_STORAGE_KEY,
+  SESSION_EXPIRED_EVENT,
   USER_STORAGE_KEY,
 } from "@/lib/api";
 import type { AuthResponse, AuthUser } from "@/types/api";
@@ -69,6 +71,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem(USER_STORAGE_KEY);
     setUser(null);
   }, []);
+
+  useEffect(() => {
+    const handleExpired = () => {
+      logout();
+    };
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleExpired);
+    return () => {
+      window.removeEventListener(SESSION_EXPIRED_EVENT, handleExpired);
+    };
+  }, [logout]);
 
   const value = useMemo<AuthContextValue>(
     () => ({

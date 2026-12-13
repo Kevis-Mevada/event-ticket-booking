@@ -13,6 +13,65 @@ const API_BASE_URL = (
 export const ACCESS_STORAGE_KEY = "auth_access";
 export const REFRESH_STORAGE_KEY = "auth_refresh";
 export const USER_STORAGE_KEY = "auth_user";
+export const SESSION_EXPIRED_EVENT = "auth:session-expired";
+
+const NO_REFRESH_PATHS = ["/auth/login", "/auth/register", "/auth/refresh"];
+let refreshPromise: Promise<string | null> | null = null;
+
+function clearSessionAndRedirect() {
+  localStorage.removeItem(ACCESS_STORAGE_KEY);
+  localStorage.removeItem(REFRESH_STORAGE_KEY);
+  localStorage.removeItem(USER_STORAGE_KEY);
+  if (typeof window !== "undefined") {
+    if (window.location.pathname !== "/login") {
+      window.history.replaceState(null, "", "/login");
+    }
+    window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT));
+  }
+}
+
+async function refreshAccessToken(): Promise<string | null> {
+  if (refreshPromise) {
+    return refreshPromise;
+  }
+
+  refreshPromise = (async () => {
+    const refresh = localStorage.getItem(REFRESH_STORAGE_KEY);
+    if (!refresh) {
+      clearSessionAndRedirect();
+      return null;
+    }
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh }),
+      });
+
+      if (!response.ok) {
+        clearSessionAndRedirect();
+        return null;
+      }
+
+      const data = (await response.json()) as { access?: string };
+      if (!data?.access) {
+        clearSessionAndRedirect();
+        return null;
+      }
+
+      localStorage.setItem(ACCESS_STORAGE_KEY, data.access);
+      return data.access;
+    } catch {
+      clearSessionAndRedirect();
+      return null;
+    } finally {
+      refreshPromise = null;
+    }
+  })();
+
+  return refreshPromise;
+}
 
 export class ApiError extends Error {
   status: number;
@@ -28,7 +87,8 @@ export class ApiError extends Error {
 
 export async function apiRequest<T>(
   path: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
+  hasRetried = false
 ): Promise<T> {
   const token = localStorage.getItem(ACCESS_STORAGE_KEY);
   const headers: Record<string, string> = {
@@ -43,6 +103,20 @@ export async function apiRequest<T>(
     ...options,
     headers,
   });
+
+  const skipRefresh = NO_REFRESH_PATHS.some(
+    (p) => path === p || path.startsWith(`${p}?`)
+  );
+  if (response.status === 401 && !hasRetried && !skipRefresh) {
+    const newAccess = await refreshAccessToken();
+    if (newAccess) {
+      const retryHeaders = {
+        ...(options.headers as Record<string, string> | undefined),
+        Authorization: `Bearer ${newAccess}`,
+      };
+      return apiRequest<T>(path, { ...options, headers: retryHeaders }, true);
+    }
+  }
 
   if (response.status === 204) {
     return undefined as T;
