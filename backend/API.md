@@ -13,6 +13,11 @@ Error format: `{"error": "<message>"}` (plus `"details"` for field validation er
   - Body: `{"username": "...", "password": "..."}`
   - `200`: `{"user": {"id", "username", "email", "is_admin"}, "access", "refresh"}`
   - `401`: invalid credentials
+- `POST /api/auth/refresh` — Exchange a valid refresh token for a new access token.
+  - Body: `{"refresh": "..."}`
+  - `200`: `{"access": "..."}`
+  - `400`: missing `refresh` field
+  - `401`: invalid, expired, or non-refresh token
 
 ## Events (Protected)
 - `POST /api/events` (Admin only) — Create event (`201`, `400` duplicate `event_code` or negative price/seats, `401`, `403`).
