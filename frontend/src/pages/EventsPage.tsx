@@ -1,31 +1,82 @@
-import { useEffect, useState } from "react";
-import { eventsApi } from "@/lib/api";
+import { useCallback, useEffect, useState } from "react";
+import { EventTicketCard } from "@/components/EventTicketCard";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ApiError, eventsApi } from "@/lib/api";
 import type { EventItem } from "@/types/api";
 
 export function EventsPage() {
   const [events, setEvents] = useState<EventItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadEvents = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await eventsApi.list();
+      setEvents(data);
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : "Unable to load upcoming events."
+      );
+      setEvents([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    let active = true;
-    eventsApi
-      .list()
-      .then((data) => {
-        if (active) setEvents(data);
-      })
-      .catch(() => {
-        if (active) setEvents([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+    void loadEvents();
+  }, [loadEvents]);
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <h1 className="text-3xl font-bold tracking-tight">Upcoming Events</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        {events.length} events scheduled
-      </p>
+      <div className="mb-6 border-b border-border pb-5">
+        <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+          Box Office Schedule
+        </p>
+        <h1 className="mt-1 text-3xl font-bold tracking-tight">Upcoming Events</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Browse live dates, check seat counts, and reserve your pass.
+        </p>
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="mb-6 rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+        >
+          {error}
+        </div>
+      )}
+
+      {loading ? (
+        <div
+          aria-label="Loading upcoming events"
+          className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {Array.from({ length: 6 }).map((_, idx) => (
+            <Skeleton key={idx} className="h-52 rounded-xl" />
+          ))}
+        </div>
+      ) : events.length === 0 && !error ? (
+        <div className="rounded-xl border border-dashed border-border bg-card p-10 text-center">
+          <p className="text-base font-medium text-foreground">
+            No upcoming events match your view right now.
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Check back soon or adjust your search filters.
+          </p>
+        </div>
+      ) : (
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {events.map((event) => (
+            <EventTicketCard key={event.id} event={event} />
+          ))}
+        </div>
+      )}
     </section>
   );
 }
