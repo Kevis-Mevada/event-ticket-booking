@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
+import { BookTicketsDialog } from "@/components/BookTicketsDialog";
 import { EventFiltersBar } from "@/components/EventFiltersBar";
 import { EventTicketCard } from "@/components/EventTicketCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError, eventsApi } from "@/lib/api";
-import type { EventItem, EventSearchParams } from "@/types/api";
+import type { BookingItem, EventItem, EventSearchParams } from "@/types/api";
 
 const EMPTY_FILTERS: EventSearchParams = {
   name: "",
@@ -24,6 +25,7 @@ export function EventsPage() {
   const [filters, setFilters] = useState<EventSearchParams>(EMPTY_FILTERS);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
 
   const fetchEvents = useCallback(async (searchParams?: EventSearchParams) => {
     setLoading(true);
@@ -53,6 +55,16 @@ export function EventsPage() {
   const handleReset = () => {
     setFilters(EMPTY_FILTERS);
     void fetchEvents();
+  };
+
+  const handleBooked = (booking: BookingItem) => {
+    setEvents((prev) =>
+      prev.map((item) =>
+        item.id === booking.event.id
+          ? { ...item, seats_available: booking.event.seats_available }
+          : item
+      )
+    );
   };
 
   return (
@@ -105,10 +117,23 @@ export function EventsPage() {
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {events.map((event) => (
-            <EventTicketCard key={event.id} event={event} />
+            <EventTicketCard
+              key={event.id}
+              event={event}
+              onBook={(evt) => setSelectedEvent(evt)}
+            />
           ))}
         </div>
       )}
+
+      <BookTicketsDialog
+        event={selectedEvent}
+        open={Boolean(selectedEvent)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedEvent(null);
+        }}
+        onBooked={handleBooked}
+      />
     </section>
   );
 }

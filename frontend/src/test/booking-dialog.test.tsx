@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -68,16 +68,16 @@ describe("Booking Dialog", () => {
       await screen.findByRole("button", { name: /book tickets for acoustic evening/i })
     );
 
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-    const decrementBtn = screen.getByRole("button", { name: /decrease tickets/i });
-    const incrementBtn = screen.getByRole("button", { name: /increase tickets/i });
+    const dialog = screen.getByRole("dialog");
+    const decrementBtn = within(dialog).getByRole("button", { name: /decrease tickets/i });
+    const incrementBtn = within(dialog).getByRole("button", { name: /increase tickets/i });
 
     expect(decrementBtn).toBeDisabled();
-    expect(screen.getByText("$25.00")).toBeInTheDocument();
+    expect(within(dialog).getByText("$25.00")).toBeInTheDocument();
 
     await user.click(incrementBtn);
     expect(decrementBtn).toBeEnabled();
-    expect(screen.getByText("$50.00")).toBeInTheDocument();
+    expect(within(dialog).getByText("$50.00")).toBeInTheDocument();
 
     await user.click(incrementBtn);
     expect(incrementBtn).toBeDisabled();
