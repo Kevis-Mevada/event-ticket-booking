@@ -5,43 +5,43 @@
 
  RUN  v5.1.2 /home/kevis-mevada/Desktop/TDD/frontend
 
- ✓ src/test/auth.test.tsx (3 tests) 2366ms
-   ✓ API client, AuthContext, and Login/Register (3)
-     ✓ logs in an existing user, persists token, and calls protected routes with Bearer header 1031ms
-     ✓ registers a new user and logs out cleanly 1066ms
- ✓ src/test/events-search.test.tsx (1 test) 2565ms
-   ✓ Events Search and Filters (1)
-     ✓ queries /events/search with name, venue, category, date range, and price range, and resets back to /events 2552ms
- ✓ src/test/admin-ui.test.tsx (2 tests) 5095ms
-   ✓ Admin Box Office UI (2)
-     ✓ hides Box Office nav and blocks /admin for non-admin users 748ms
-     ✓ lets admin create, edit, add seats, and delete an event 4337ms
- ✓ src/test/my-bookings.test.tsx (1 test) 1378ms
-   ✓ My Bookings Page (1)
-     ✓ renders user bookings, shows Cancel only on confirmed upcoming bookings, and cancels via AlertDialog 1366ms
- ✓ src/test/booking-dialog.test.tsx (2 tests) 2572ms
+ ✓ src/test/booking-dialog.test.tsx (2 tests) 2000ms
    ✓ Booking Dialog (2)
-     ✓ opens booking dialog, steps ticket count, updates total, submits booking, and decrements displayed seats 2058ms
-     ✓ displays API rejection inside dialog without closing or changing seat count 505ms
- ✓ src/test/design-and-navigation.test.tsx (2 tests) 1303ms
-   ✓ Navigation Sheet and Booking Tabs (2)
-     ✓ opens mobile Sheet navigation and navigates to My Bookings 954ms
-     ✓ filters My Bookings by status using Tabs (All, Confirmed, Cancelled) 339ms
- ✓ src/test/events-dashboard.test.tsx (3 tests) 2213ms
+     ✓ opens booking dialog, steps ticket count, updates total, submits booking, and decrements displayed seats 1576ms
+     ✓ displays API rejection inside dialog without closing or changing seat count 412ms
+ ✓ src/test/events-search.test.tsx (1 test) 2692ms
+   ✓ Events Search and Filters (1)
+     ✓ queries /events/search with name, venue, category, date range, and price range, and resets back to /events 2678ms
+ ✓ src/test/admin-ui.test.tsx (2 tests) 4888ms
+   ✓ Admin Box Office UI (2)
+     ✓ hides Box Office nav and blocks /admin for non-admin users 766ms
+     ✓ lets admin create, edit, add seats, and delete an event 4112ms
+ ✓ src/test/events-dashboard.test.tsx (3 tests) 1326ms
    ✓ Events Dashboard (3)
-     ✓ renders upcoming event cards with ticket details and disables Book when sold out or started 1484ms
-     ✓ shows empty state when there are no upcoming events 510ms
- ✓ src/test/smoke.test.tsx (1 test) 222ms
- ✓ src/test/api-refresh.test.tsx (5 tests) 695ms
+     ✓ renders upcoming event cards with ticket details and disables Book when sold out or started 940ms
+ ✓ src/test/auth.test.tsx (3 tests) 2565ms
+   ✓ API client, AuthContext, and Login/Register (3)
+     ✓ logs in an existing user, persists token, and calls protected routes with Bearer header 844ms
+     ✓ shows API error message when login fails with 401 347ms
+     ✓ registers a new user and logs out cleanly 1363ms
+ ✓ src/test/my-bookings.test.tsx (1 test) 1260ms
+   ✓ My Bookings Page (1)
+     ✓ renders user bookings, shows Cancel only on confirmed upcoming bookings, and cancels via AlertDialog 1248ms
+ ✓ src/test/smoke.test.tsx (1 test) 227ms
+ ✓ src/test/design-and-navigation.test.tsx (2 tests) 1504ms
+   ✓ Navigation Sheet and Booking Tabs (2)
+     ✓ opens mobile Sheet navigation and navigates to My Bookings 1016ms
+     ✓ filters My Bookings by status using Tabs (All, Confirmed, Cancelled) 482ms
+ ✓ src/test/api-refresh.test.tsx (5 tests) 868ms
    ✓ apiRequest JWT refresh and retry (5)
-     ✓ clears session and redirects to login when refresh fails 616ms
+     ✓ clears session and redirects to login when refresh fails 790ms
 
  Test Files  9 passed (9)
       Tests  20 passed (20)
-   Start at  13:45:08
-   Duration  19.80s (environment 35%, tests 35%, import 23%, setup 6%, transform 1%)
+   Start at  13:55:14
+   Duration  18.60s (environment 35%, tests 35%, import 22%, setup 7%, transform 1%)
 
-Environment  jsdom was created 9 times · 18.43s total, 35% of tracked time
+Environment  jsdom was created 9 times · 17.65s total, 35% of tracked time
              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
              learn more: https://vitest.dev/guide/improving-performance#test-environments
 
@@ -59,4 +59,4 @@ dist/index.html                   0.70 kB │ gzip:   0.40 kB
 dist/assets/index-M88r7b2l.css   63.63 kB │ gzip:  10.68 kB
 dist/assets/index-wMr-Y7BJ.js   505.29 kB │ gzip: 155.68 kB
 
-✓ built in 1.37s
+✓ built in 1.31s
