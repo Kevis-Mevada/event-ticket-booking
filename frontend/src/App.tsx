@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { EventsPage } from "@/pages/EventsPage";
 import { LoginPage } from "@/pages/LoginPage";
+import { MyBookingsPage } from "@/pages/MyBookingsPage";
 import { RegisterPage } from "@/pages/RegisterPage";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -35,6 +36,14 @@ function AppRoutes() {
             element={
               <ProtectedRoute>
                 <EventsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/bookings"
+            element={
+              <ProtectedRoute>
+                <MyBookingsPage />
               </ProtectedRoute>
             }
           />
